@@ -61,8 +61,8 @@ module Sidekiq
       end
 
       get "/metrics" do
-        x = url_params("substr")
-        class_filter = (x.nil? || x == "") ? nil : Regexp.new(Regexp.escape(x), Regexp::IGNORECASE)
+        x = filter_substr
+        class_filter = (x == "") ? nil : Regexp.new(Regexp.escape(x), Regexp::IGNORECASE)
 
         q = Sidekiq::Metrics::Query.new
         @period = h(url_params("period") || "1h")
@@ -167,9 +167,9 @@ module Sidekiq
       end
 
       get "/morgue" do
-        x = url_params("substr")
+        x = filter_substr
 
-        if x && x != ""
+        if x != ""
           @dead = search(Sidekiq::DeadSet.new, x)
         else
           @count = url_count
@@ -227,9 +227,9 @@ module Sidekiq
       end
 
       get "/retries" do
-        x = url_params("substr")
+        x = filter_substr
 
-        if x && x != ""
+        if x != ""
           @retries = search(Sidekiq::RetrySet.new, x)
         else
           @count = url_count
@@ -287,9 +287,9 @@ module Sidekiq
       end
 
       get "/scheduled" do
-        x = url_params("substr")
+        x = filter_substr
 
-        if x && x != ""
+        if x != ""
           @scheduled = search(Sidekiq::ScheduledSet.new, x)
         else
           @count = url_count

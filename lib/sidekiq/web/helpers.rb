@@ -146,6 +146,11 @@ module Sidekiq
       resultset
     end
 
+    # Filter text pasted from elsewhere often carries stray whitespace
+    def filter_substr
+      url_params("substr").to_s.strip
+    end
+
     def filtering(which, placeholder_key: "AnyJobContent", label_key: "Filter")
       erb(:filtering, locals: {which:, placeholder_key:, label_key:})
     end
@@ -239,8 +244,7 @@ module Sidekiq
 
     # sidekiq/sidekiq#3243
     def unfiltered?
-      s = url_params("substr")
-      yield unless s && s.size > 0
+      yield if filter_substr.empty?
     end
 
     def get_locale

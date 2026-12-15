@@ -73,6 +73,46 @@ describe "filtering" do
     assert_includes(last_response.body, "jid456")
   end
 
+  it "ignores whitespace around the retry filter" do
+    add_retry("jid123", "mike")
+    add_retry("jid456", "jim")
+
+    get "/retries", substr: "  mike\t"
+    assert_equal 200, last_response.status
+    assert_includes(last_response.body, "jid123")
+    refute_includes(last_response.body, "jid456")
+  end
+
+  it "ignores whitespace around the scheduled filter" do
+    jid1 = FilterJob.perform_in(5, "bob", "tammy")
+    jid2 = FilterJob.perform_in(5, "mike", "jim")
+
+    get "/scheduled", substr: " tammy "
+    assert_equal 200, last_response.status
+    assert_match(/#{jid1}/, last_response.body)
+    refute_match(/#{jid2}/, last_response.body)
+  end
+
+  it "ignores whitespace around the dead filter" do
+    add_dead("jid123", "mike")
+    add_dead("jid456", "jim")
+
+    get "/morgue", substr: " jim "
+    assert_equal 200, last_response.status
+    refute_includes(last_response.body, "jid123")
+    assert_includes(last_response.body, "jid456")
+  end
+
+  it "treats a whitespace-only filter as no filter" do
+    add_retry("jid123", "mike")
+    add_retry("jid456", "jim")
+
+    get "/retries", substr: "   "
+    assert_equal 200, last_response.status
+    assert_includes(last_response.body, "jid123")
+    assert_includes(last_response.body, "jid456")
+  end
+
   private
 
   def add_retry(*args)

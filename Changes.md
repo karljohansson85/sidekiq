@@ -6,6 +6,7 @@ HEAD
 ----------
 
 - Reduce allocations in execution fastpath and several APIs, thanks @ken3ypa
+- Web UI filters ignore leading and trailing whitespace in the search text
 
 8.1.8
 ----------
